@@ -1,197 +1,250 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google Dorks for Bug Bounty</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            background-color: #212121;
-            color: #f0f0f0;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 20px;
-        }
-        label {
-            font-size: 1.2em;
-        }
-        input {
-            font-size: 1em;
-            padding: 5px;
-            margin-left: 5px;
-        }
-        button {
-            font-size: 1em;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            cursor: pointer;
-            margin-left: 5px;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-        li {
-            margin-bottom: 10px;
-        }
-        a {
-            text-decoration: none;
-            color: #69f0ae;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-        p {
-            margin: 0;
-        }
-        p.description {
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        section {
-            margin-top: 20px;
-            border-top: 1px solid #ccc;
-            padding-top: 20px;
-        }
-        h2 {
-            margin-bottom: 10px;
-        }
-        ul.link-list {
-            margin: 0;
-            padding: 0;
-            list-style-type: none;
-        }
-        ul.link-list li {
-            margin-bottom: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dork Builder for Bug Bounty Recon</title>
+<style>
+:root{--bg:#16181b;--panel:#1e2125;--line:#33383e;--text:#e8e9ea;--mute:#9aa1a9;--accent:#69f0ae;--warn:#ffb74d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:1.7rem;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 22px;max-width:70ch}
+label,legend{font-weight:600;display:block;margin-bottom:6px}
+textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+#err{color:var(--warn);min-height:1.4em;margin:6px 0 14px;font-size:.92rem}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 18px}
+#goals{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);cursor:pointer;font-size:.93rem}
+.chip input:checked+span{background:var(--accent);color:#07210f;border-color:var(--accent);font-weight:600}
+button,.btn{font:inherit;font-size:.9rem;background:var(--accent);color:#07210f;border:0;border-radius:5px;padding:5px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button:hover,.btn:hover{filter:brightness(1.1)}
+#summary{color:var(--mute);margin:0 0 10px;font-size:.92rem}
+section.group{border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
+.ghead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline}
+h2{font-size:1.15rem;margin:0}
+.hint{color:var(--mute);font-size:.9rem;margin:2px 0 10px;max-width:75ch}
+ul{list-style:none;margin:0;padding:0}
+li{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.note{font-size:.92rem;margin-bottom:4px}
+.tag{font-size:.75rem;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px}
+code{display:block;font:.85rem/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--accent);word-break:break-all;margin-bottom:8px}
+.acts{display:flex;gap:8px}
+footer{margin-top:36px;color:var(--mute);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--accent)}
+.empty{color:var(--mute);padding:18px 0}
+</style>
 </head>
 <body>
-    <h1>Google Dorks for Bug Bounty</h1>
-    <p>
-        </a><br><br>
-    </p>
-    <label for="domainInput">Enter a domain:</label>
-    <input type="text" id="domainInput" placeholder="example.com">
-    <button id="updateDomainButton">Update Domain</button>
-    <ul id="dorkList"></ul>
-    <section>
-        <h2>Additional Resources</h2>
-        <ul class="link-list">
-            <li><a href="https://github.com/TakSec/google-dorks-bug-bounty/" target="_blank">Google Dorks For Bug Bounty</a></li>
-            <li><a href="https://thegrayarea.tech/5-google-dorks-every-hacker-needs-to-know-fed21022a906" target="_blank">5 Google Dorks Every Hacker Needs to Know</a></li>
-            <li><a href="https://infosecwriteups.com/uncover-hidden-gems-in-the-cloud-with-google-dorks-8621e56a329d" target="_blank">Uncover Hidden Gems in the Cloud with Google Dorks</a></li>
-            <li><a href="https://infosecwriteups.com/10-google-dorks-for-sensitive-data-9454b09edc12" target="_blank">10 Google Dorks for Sensitive Data</a></li>
-        </ul>
-    </section>
-    <script>
-        let originalDorks = [];
+<main>
+<h1>Dork builder for bug bounty recon</h1>
+<p class="lede">Enter in-scope domains, choose what you are hunting for, and get ready-to-run searches. Every query opens in a new tab. Confirm the target is in scope before you search.</p>
 
-        async function fetchDorks() {
-            const url = "https://raw.githubusercontent.com/TakSec/google-dorks-bug-bounty/main/README.md";
-            const response = await fetch(url);
-            const text = await response.text();
+<label for="domains">In-scope domains (comma, space or new line separated)</label>
+<textarea id="domains" rows="2" placeholder="example.com, api.example.org" spellcheck="false"></textarea>
+<div id="err" role="alert"></div>
 
-            const dorkList = document.getElementById("dorkList");
-            const regex = /(?:^### (.+)|^> (.+))/gm;
-            let match;
-            let title = '';
-            let firstDork = true;
+<fieldset>
+<legend>What are you looking for?</legend>
+<div id="goals"></div>
+<button id="all" class="ghost" type="button">Select all</button>
+<button id="none" class="ghost" type="button">Clear</button>
+<button id="go" type="button">Generate</button>
+</fieldset>
 
-            while ((match = regex.exec(text)) !== null) {
-                if (match[1]) {
-                    // Title match
-                    title = match[1];
-                } else {
-                    // Dork match
-                    if (firstDork) {
-                        firstDork = false;
-                        continue;
-                    }
-                    const dork = match[2];
-                    originalDorks.push(dork);
-                    const listItem = createDorkListItem(dork, title);
-                    dorkList.appendChild(listItem);
-                }
-            }
-        }
+<p id="summary"></p>
+<div id="out"></div>
 
-        let prevTitle = '';
+<footer>
+Google throws a CAPTCHA if you fire many queries quickly, and browsers may block multiple tabs opened at once. Allow pop-ups for this page if you use "Open all". Learn the operators: <a href="https://github.com/TakSec/google-dorks-bug-bounty/" target="_blank" rel="noopener">TakSec/google-dorks-bug-bounty</a>, the <a href="https://www.exploit-db.com/google-hacking-database" target="_blank" rel="noopener">Google Hacking Database</a>.
+</footer>
+</main>
 
-        function createDorkListItem(dork, description) {
-            const googleLink = `https://www.google.com/search?q=${encodeURIComponent(dork)}`;
+<script>
+// Tokens: {site} -> site:d (or grouped OR), {text} -> "d", {kwq} -> "company keyword".
+// Item types: g = Google query, gh = GitHub code search, u = direct URL ({d} replaced per domain).
+const GROUPS = [
+ {id:'leaks', name:'Leaks and secrets', hint:'Credentials, keys, dumps and internal documents that were indexed by mistake.', items:[
+  ['g','{site} (ext:env | ext:ini | ext:cfg | ext:conf) (intext:"password" | intext:"secret" | intext:"DB_")','Config files with credentials'],
+  ['g','{site} ext:log (intext:"password" | intext:"token" | intext:"api_key" | intext:"Authorization")','Log files containing secrets'],
+  ['g','{site} (ext:sql | ext:db | ext:dbf | ext:mdb) (intext:"INSERT INTO" | intext:"CREATE TABLE")','Database dumps'],
+  ['g','{site} (ext:bak | ext:old | ext:backup | ext:swp | ext:orig | ext:save)','Backup and editor leftovers'],
+  ['g','{site} ext:json (intext:"api_key" | intext:"client_secret" | intext:"private_key" | intext:"access_token")','JSON with keys and tokens'],
+  ['g','{site} (ext:yml | ext:yaml) (intext:"password:" | intext:"secret:" | intext:"token:")','YAML configs and CI files'],
+  ['g','{site} (intext:"BEGIN RSA PRIVATE KEY" | intext:"BEGIN OPENSSH PRIVATE KEY" | intext:"BEGIN PGP PRIVATE KEY")','Private keys in pages'],
+  ['g','{site} (ext:zip | ext:tar | ext:gz | ext:rar | ext:7z) (inurl:backup | inurl:dump | inurl:db | inurl:site)','Archives that look like backups'],
+  ['g','{site} (ext:pdf | ext:docx | ext:xlsx | ext:pptx) (intext:"confidential" | intext:"internal use only" | intext:"not for distribution")','Documents marked internal'],
+  ['g','{site} (ext:csv | ext:xls | ext:xlsx) (intext:"email" | intext:"password" | intext:"ssn" | intext:"phone")','Spreadsheets with personal data'],
+  ['g','{site} inurl:wp-config (ext:txt | ext:bak | ext:old | ext:save)','WordPress config backups'],
+  ['g','{site} ext:js (intext:"apiKey" | intext:"api_key" | intext:"client_secret" | intext:"AKIA")','Secrets hardcoded in JavaScript'],
+  ['gh','{text} password','GitHub: the domain next to the word password'],
+  ['gh','{text} ("api_key" OR "apikey" OR "secret_key")','GitHub: API keys referencing the domain'],
+  ['gh','{text} AWS_SECRET_ACCESS_KEY','GitHub: AWS credentials'],
+  ['gh','{text} "Authorization: Bearer"','GitHub: hardcoded bearer tokens'],
+  ['gh','{text} path:.env','GitHub: committed .env files'],
+  ['gh','{text} ("jdbc:" OR "mongodb://" OR "postgres://")','GitHub: database connection strings']
+ ]},
+ {id:'cloud', name:'Cloud storage and third-party exposure', hint:'Buckets and SaaS workspaces that name your target. Bucket names usually contain the company keyword, so the keyword is derived from the domain. Verify the bucket belongs to the target before reporting.', items:[
+  ['g','site:s3.amazonaws.com {text}','S3 objects that mention the domain'],
+  ['g','site:s3.amazonaws.com {kwq}','S3 buckets named after the company'],
+  ['g','site:*.s3.amazonaws.com {kwq}','S3 virtual-hosted style URLs'],
+  ['g','site:s3.amazonaws.com (ext:xls | ext:xlsx | ext:csv | ext:sql | ext:bak) {kwq}','Sensitive file types in S3'],
+  ['g','site:blob.core.windows.net {kwq}','Azure Blob storage'],
+  ['g','site:storage.googleapis.com {kwq}','Google Cloud Storage'],
+  ['g','site:digitaloceanspaces.com {kwq}','DigitalOcean Spaces'],
+  ['g','site:firebaseio.com {kwq}','Firebase databases'],
+  ['g','(site:docs.google.com | site:drive.google.com) {text}','Public Google Docs, Sheets and Drive files'],
+  ['g','site:trello.com {text}','Public Trello boards'],
+  ['g','site:postman.com {text}','Public Postman workspaces (often contain tokens)'],
+  ['g','site:atlassian.net {text}','Public Jira and Confluence'],
+  ['g','(site:pastebin.com | site:paste.ee | site:ghostbin.com) {text}','Paste sites'],
+  ['g','(site:gitlab.com | site:bitbucket.org) {text}','Other code hosts'],
+  ['g','(site:jsfiddle.net | site:codepen.io | site:replit.com) {text}','Code playgrounds']
+ ]},
+ {id:'params', name:'Parameters and endpoints', hint:'Candidate injection points and API surface. These are leads that need manual testing, not findings.', items:[
+  ['g','{site} (inurl:id= | inurl:uid= | inurl:user_id= | inurl:account= | inurl:order=)','Object IDs (IDOR candidates)'],
+  ['g','{site} (inurl:redirect= | inurl:url= | inurl:next= | inurl:return= | inurl:dest= | inurl:continue= | inurl:goto=)','Open redirect and SSRF candidates'],
+  ['g','{site} (inurl:file= | inurl:path= | inurl:page= | inurl:template= | inurl:include= | inurl:doc=)','File inclusion and path traversal candidates'],
+  ['g','{site} (inurl:q= | inurl:search= | inurl:query= | inurl:keyword= | inurl:s=)','Reflected input candidates (XSS)'],
+  ['g','{site} (inurl:callback= | inurl:webhook | inurl:return_url= | inurl:redirect_uri=)','Callbacks and OAuth redirect URIs'],
+  ['g','{site} (inurl:debug= | inurl:test= | inurl:admin= | inurl:env= | inurl:mode=)','Debug and feature-flag parameters'],
+  ['g','{site} inurl:"id=" (ext:php | ext:asp | ext:aspx | ext:jsp | ext:cfm)','Dynamic pages that take IDs (SQLi candidates)'],
+  ['g','{site} (inurl:/api/ | inurl:/v1/ | inurl:/v2/ | inurl:/rest/)','API paths'],
+  ['g','{site} (inurl:swagger | inurl:openapi | inurl:api-docs) (ext:json | ext:yaml | ext:html)','API specifications'],
+  ['g','{site} (inurl:graphql | inurl:graphiql | inurl:playground)','GraphQL endpoints'],
+  ['g','{site} (ext:wsdl | ext:wadl)','SOAP and WADL descriptors'],
+  ['g','{site} ext:js (inurl:app | inurl:main | inurl:bundle | inurl:config)','JavaScript to mine for endpoints'],
+  ['u','https://web.archive.org/cdx/search/cdx?url={d}&matchType=domain&fl=original&collapse=urlkey&filter=original:.*%3D.*','Wayback: every archived URL with a parameter']
+ ]},
+ {id:'panels', name:'Admin panels and exposed services', hint:'Login pages, consoles and tooling that should not face the internet.', items:[
+  ['g','{site} (inurl:admin | inurl:administrator | inurl:login | inurl:signin | inurl:portal)','Login and admin paths'],
+  ['g','{site} (intitle:"login" | intitle:"sign in" | intitle:"admin")','Login pages by title'],
+  ['g','{site} (inurl:phpmyadmin | inurl:adminer | inurl:pgadmin)','Database admin tools'],
+  ['g','{site} (intitle:"Grafana" | intitle:"Kibana" | intitle:"Jenkins" | intitle:"SonarQube" | intitle:"Prometheus")','Ops dashboards'],
+  ['g','{site} (inurl:/actuator/env | inurl:/actuator/heapdump | inurl:/server-status | inurl:/phpinfo.php | inurl:/.env)','Spring Boot actuator, Apache status, phpinfo'],
+  ['g','{site} (inurl:dev | inurl:staging | inurl:uat | inurl:qa | inurl:sandbox | inurl:internal)','Non-production hosts'],
+  ['g','{site} (inurl:jira | inurl:confluence | inurl:gitlab | inurl:jenkins | inurl:bamboo)','Self-hosted dev tooling'],
+  ['g','{site} (inurl:register | inurl:signup | inurl:invite)','Self-registration (access to authenticated surface)']
+ ]},
+ {id:'files', name:'Exposed files and directories', hint:'Directory listings and forgotten artifacts.', items:[
+  ['g','{site} intitle:"index of" "parent directory"','Open directory listings'],
+  ['g','{site} intitle:"index of" (backup | config | .env | .git | database | logs)','Listings with interesting names'],
+  ['g','{site} inurl:"/.git" intext:"index of"','Exposed .git folders'],
+  ['g','{site} ext:php intitle:phpinfo "published by the PHP Group"','phpinfo pages'],
+  ['g','{site} ext:xml inurl:sitemap','Sitemaps (hidden paths)'],
+  ['g','{site} inurl:"/.well-known/security.txt"','security.txt (contacts and policy)'],
+  ['g','{site} (ext:pdf | ext:doc | ext:docx | ext:xls | ext:xlsx) -inurl:blog','Documents whose metadata can reveal usernames and software']
+ ]},
+ {id:'errors', name:'Errors and debug output', hint:'Verbose errors disclose stack, paths and queries.', items:[
+  ['g','{site} (intext:"sql syntax near" | intext:"syntax error has occurred" | intext:"incorrect syntax near" | intext:"unclosed quotation mark")','SQL errors'],
+  ['g','{site} (intext:"Warning: mysql_" | intext:"Fatal error" | intext:"on line") ext:php','PHP errors'],
+  ['g','{site} (intext:"Traceback (most recent call last)" | intext:"Exception in thread" | intext:"at java.lang")','Python and Java stack traces'],
+  ['g','{site} (intext:"Whitelabel Error Page" | intext:"DEBUG = True" | intext:"Werkzeug Debugger")','Framework debug pages']
+ ]},
+ {id:'recon', name:'Subdomains and infrastructure', hint:'Passive discovery that does not touch the target. Feed results into your own tooling.', items:[
+  ['g','{site} -inurl:www','Indexed subdomains other than www'],
+  ['u','https://crt.sh/?q=%25.{d}','Certificate transparency: subdomains from certificates'],
+  ['u','https://web.archive.org/cdx/search/cdx?url={d}&matchType=domain&fl=original&collapse=urlkey','Wayback: all archived URLs'],
+  ['u','https://www.shodan.io/search?query=hostname%3A{d}','Shodan: hosts by hostname'],
+  ['u','https://urlscan.io/search/#domain%3A{d}','urlscan: scans that touched the domain']
+ ]}
+];
+const DEFAULT_ON = ['leaks','cloud','params'];
+const $ = s => document.querySelector(s);
+const selected = new Set(DEFAULT_ON);
 
-            const listItem = document.createElement("li");
+function parseDomains(raw){
+  const ok = [], bad = [];
+  raw.split(/[\s,;]+/).filter(Boolean).forEach(s => {
+    const d = s.toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//,'').replace(/[\/?#].*$/,'').replace(/:\d+$/,'').replace(/^\*\./,'').replace(/^www\./,'');
+    if (/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d)) { if (!ok.includes(d)) ok.push(d); }
+    else bad.push(s);
+  });
+  return {ok, bad};
+}
+// Company keyword guess: "api.example.com" -> "example". Handles common second-level TLDs like co.uk.
+function keywordOf(d){
+  const p = d.split('.');
+  const sld = ['co','com','org','net','gov','ac','edu'];
+  if (p.length >= 3 && sld.includes(p[p.length-2]) && p[p.length-1].length === 2) return p[p.length-3];
+  return p.length >= 2 ? p[p.length-2] : p[0];
+}
+function orJoin(list){ return list.length > 1 ? '(' + list.join(' | ') + ')' : list[0]; }
+function fill(tpl, ds){
+  const kws = [...new Set(ds.map(keywordOf))];
+  return tpl
+    .replace(/\{site\}/g, () => orJoin(ds.map(d => 'site:' + d)))
+    .replace(/\{text\}/g, () => orJoin(ds.map(d => '"' + d + '"')))
+    .replace(/\{kwq\}/g, () => orJoin(kws.map(k => '"' + k + '"')));
+}
+function build(type, tpl, ds){
+  if (type === 'u') return ds.map(d => { const u = tpl.replace(/\{d\}/g, d); return {label:'Web', q:u, href:u, suffix:' ('+d+')'}; });
+  const q = fill(tpl, ds).replace(/ \| /g, ' | ');
+  if (type === 'gh') return [{label:'GitHub', q, href:'https://github.com/search?type=code&q=' + encodeURIComponent(q.replace(/ \| /g,' OR '))}];
+  return [{label:'Google', q, href:'https://www.google.com/search?q=' + encodeURIComponent(q)}];
+}
+function copyText(text, btn){
+  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback(){ const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){} t.remove(); }
+}
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-            if (description && description !== prevTitle) {
-                const desc = document.createElement("p");
-                desc.textContent = description;
-                desc.classList.add("description");
-                listItem.appendChild(desc);
-                prevTitle = description;
-            }
+function render(){
+  const {ok, bad} = parseDomains($('#domains').value);
+  $('#err').textContent = bad.length ? 'Not a valid domain, skipped: ' + bad.join(', ') : '';
+  const out = $('#out'); out.textContent = '';
+  if (!ok.length){ $('#summary').textContent = ''; out.appendChild(el('p','empty','Add at least one domain to generate searches.')); return; }
+  if (!selected.size){ $('#summary').textContent = ''; out.appendChild(el('p','empty','Pick at least one goal above.')); return; }
+  let total = 0;
+  GROUPS.filter(g => selected.has(g.id)).forEach(g => {
+    const rows = [];
+    g.items.forEach(([type, tpl, note]) => build(type, tpl, ok).forEach(r => rows.push({...r, note: note + (r.suffix || '')})));
+    total += rows.length;
+    const sec = el('section','group');
+    const head = el('div','ghead'); head.appendChild(el('h2', null, g.name + ' (' + rows.length + ')'));
+    const bar = el('div','acts');
+    const openAll = el('button','ghost','Open first ' + Math.min(rows.length, 10));
+    openAll.type = 'button';
+    openAll.onclick = () => { if (confirm('Open ' + Math.min(rows.length,10) + ' tabs? Allow pop-ups if your browser blocks them.')) rows.slice(0,10).forEach(r => window.open(r.href, '_blank', 'noopener')); };
+    const copyAll = el('button','ghost','Copy all queries'); copyAll.type = 'button';
+    copyAll.onclick = () => copyText(rows.map(r => r.q).join('\n'), copyAll);
+    bar.append(openAll, copyAll); head.appendChild(bar);
+    sec.append(head, el('p','hint', g.hint));
+    const ul = el('ul');
+    rows.forEach(r => {
+      const li = el('li'); const n = el('div','note', r.note); n.appendChild(el('span','tag', r.label));
+      const code = el('code', null, r.q);
+      const acts = el('div','acts');
+      const a = el('a','btn','Open in new tab'); a.href = r.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const c = el('button','ghost','Copy'); c.type = 'button'; c.onclick = () => copyText(r.q, c);
+      acts.append(a, c); li.append(n, code, acts); ul.appendChild(li);
+    });
+    sec.appendChild(ul); out.appendChild(sec);
+  });
+  $('#summary').textContent = total + ' searches for ' + ok.join(', ');
+}
 
-            const link = document.createElement("a");
-            link.href = googleLink;
-            link.textContent = dork;
-            link.classList.add("dorkLink");
-            link.target = "_blank";
-
-            listItem.appendChild(link);
-
-            return listItem;
-        }
-
-        function updateDomain() {
-            const domainInput = document.getElementById("domainInput");
-            const domains = domainInput.value.split(",").map(domain => domain.trim());
-        
-            if (domains.length === 0) return;
-        
-            const dorkLinks = document.querySelectorAll(".dorkLink");
-            dorkLinks.forEach((link, index) => {
-                let originalDork = originalDorks[index];
-                
-                // For site:example.com
-                if (/site:"?example\[?\.\]?com"?/i.test(originalDork)) {
-                    const joinedDomains = domains.map(d => `site:${d}`).join(" | ");
-                    originalDork = originalDork.replace(/site:"?example\[?\.\]?com"?/gi, joinedDomains);
-                }
-                
-                // For "example.com"
-                else if (/["']example\[?\.\]?com["']/i.test(originalDork)) {
-                    const joinedDomains = domains.map(d => `"${d}"`).join(" | ");
-                    originalDork = originalDork.replace(/["']example\[?\.\]?com["']/gi, joinedDomains);
-                }
-                
-                // For intext:"example.com"
-                else if (originalDork.includes('intext:"example.com"')) {
-                    const joinedDomains = domains.map(d => `intext:"${d}"`).join(" | ");
-                    originalDork = originalDork.replace(/intext:"example\.com"/gi, joinedDomains);
-                }
-        
-                const updatedLink = `https://www.google.com/search?q=${encodeURIComponent(originalDork)}`;
-                
-                link.textContent = originalDork;
-                link.href = updatedLink;
-            });
-        }
-
-        const updateDomainButton = document.getElementById("updateDomainButton");
-        updateDomainButton.addEventListener("click", updateDomain);
-
-        fetchDorks();
-    </script>
+function drawGoals(){
+  const box = $('#goals'); box.textContent = '';
+  GROUPS.forEach(g => {
+    const lab = el('label','chip'); const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = selected.has(g.id);
+    cb.onchange = () => { cb.checked ? selected.add(g.id) : selected.delete(g.id); render(); };
+    lab.append(cb, el('span', null, g.name)); box.appendChild(lab);
+  });
+}
+$('#all').onclick = () => { GROUPS.forEach(g => selected.add(g.id)); drawGoals(); render(); };
+$('#none').onclick = () => { selected.clear(); drawGoals(); render(); };
+$('#go').onclick = render;
+$('#domains').addEventListener('input', render);
+drawGoals(); render();
+</script>
 </body>
 </html>
